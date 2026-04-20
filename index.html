@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>File Integrity Checker – Information Security Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">🔐</div>
+  <div>
+    <h1>File Integrity Checker</h1>
+    <p>Cryptographic Hash Verification Tool · Information Security</p>
+  </div>
+  <div class="badge">SHA-256 · MD5 · SHA-512</div>
+</header>
+
+<main>
+  <div class="info-banner">
+    <div class="icon">ℹ️</div>
+    <p>
+      <strong>What is File Integrity?</strong> A file's integrity is confirmed when its content remains unchanged.
+      This tool uses <strong>cryptographic hash functions</strong> (SHA-256, MD5, SHA-512) to generate a unique
+      "fingerprint" of any file. Even a single character change will produce a completely different hash —
+      making tampering immediately detectable. This is a core principle of <strong>Information Security (CIA Triad – Integrity)</strong>.
+    </p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('generate', this)">🔑 Generate Hash</button>
+    <button class="tab-btn" onclick="switchTab('compare', this)">⚖️ Compare Files</button>
+    <button class="tab-btn" onclick="switchTab('verify', this)">✅ Verify Hash</button>
+    <button class="tab-btn" onclick="switchTab('learn', this)">📚 Learn</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">🕓 History</button>
+  </div>
+
+  <!-- TAB 1: GENERATE -->
+  <div class="tab-panel active" id="tab-generate">
+    <div class="card">
+      <div class="card-title">🔑 Select Hashing Algorithm</div>
+      <div class="algo-grid">
+        <button class="algo-btn active" onclick="setAlgo('SHA-256', this)">SHA-256</button>
+        <button class="algo-btn" onclick="setAlgo('SHA-512', this)">SHA-512</button>
+        <button class="algo-btn" onclick="setAlgo('SHA-1', this)">SHA-1</button>
+        <button class="algo-btn" onclick="setAlgo('SHA-384', this)">SHA-384</button>
+        <button class="algo-btn" onclick="setAlgo('MD5-sim', this)">MD5 (simulated)</button>
+        <button class="algo-btn" onclick="setAlgo('ALL', this)">All Algorithms</button>
+      </div>
+
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="dz-icon">📂</div>
+        <h3>Drop a file here or click to browse</h3>
+        <p>Supports any file type · File is processed locally in your browser</p>
+        <input type="file" id="fileInput" onchange="handleFile(this.files[0])"/>
+        <div class="progress-bar" id="progressBar"><div class="fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div id="generateResults" style="display:none;">
+      <div class="card">
+        <div class="card-title">📄 File Information</div>
+        <div class="file-meta">
+          <div class="meta-item"><div class="key">File Name</div><div class="val" id="r-name">—</div></div>
+          <div class="meta-item"><div class="key">File Size</div><div class="val" id="r-size">—</div></div>
+          <div class="meta-item"><div class="key">File Type</div><div class="val" id="r-type">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔐 Hash Results</div>
+        <div id="hashOutput"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: COMPARE FILES -->
+  <div class="tab-panel" id="tab-compare">
+    <div class="card">
+      <div class="card-title">⚖️ Compare Two Files for Integrity</div>
+      <div class="algo-grid" style="margin-bottom:1rem;">
+        <button class="algo-btn active" onclick="setCmpAlgo('SHA-256', this)">SHA-256</button>
+        <button class="algo-btn" onclick="setCmpAlgo('SHA-512', this)">SHA-512</button>
+        <button class="algo-btn" onclick="setCmpAlgo('SHA-1', this)">SHA-1</button>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-drop" id="cmpDrop1" onclick="document.getElementById('cmpFile1').click()">
+          <div class="dz-icon">📄</div>
+          <h4>Original File</h4>
+          <p id="cmpName1">Click or drop the original file here</p>
+          <input type="file" id="cmpFile1" onchange="handleCompareFile(this.files[0], 1)"/>
+        </div>
+        <div class="compare-drop" id="cmpDrop2" onclick="document.getElementById('cmpFile2').click()">
+          <div class="dz-icon">📄</div>
+          <h4>File to Verify</h4>
+          <p id="cmpName2">Click or drop the file to verify here</p>
+          <input type="file" id="cmpFile2" onchange="handleCompareFile(this.files[0], 2)"/>
+        </div>
+      </div>
+      <div id="compareVerdict"></div>
+      <div id="compareHashes" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: VERIFY HASH -->
+  <div class="tab-panel" id="tab-verify">
+    <div class="card">
+      <div class="card-title">✅ Verify File Against Known Hash</div>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:1rem;">
+        Use this to check if a downloaded file matches the hash published by the original source (e.g. software download pages).
+      </p>
+      <div style="margin-bottom:1rem;">
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;">Expected Hash (paste here)</div>
+        <input type="text" id="expectedHash" placeholder="Paste the known/expected hash value here..." style="width:100%;background:#0a1520;border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;color:var(--text);font-family:'Courier New',monospace;font-size:0.82rem;" />
+      </div>
+      <div class="algo-grid">
+        <button class="algo-btn active" onclick="setVfyAlgo('SHA-256', this)">SHA-256</button>
+        <button class="algo-btn" onclick="setVfyAlgo('SHA-512', this)">SHA-512</button>
+        <button class="algo-btn" onclick="setVfyAlgo('SHA-1', this)">SHA-1</button>
+        <button class="algo-btn" onclick="setVfyAlgo('MD5-sim', this)">MD5</button>
+      </div>
+      <div class="drop-zone" style="margin-top:1rem;" onclick="document.getElementById('vfyFile').click()">
+        <div class="dz-icon">🔍</div>
+        <h3>Drop file to verify</h3>
+        <p>The hash will be computed and compared to your expected hash above</p>
+        <input type="file" id="vfyFile" onchange="handleVerifyFile(this.files[0])"/>
+      </div>
+      <div id="verifyResult"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LEARN -->
+  <div class="tab-panel" id="tab-learn">
+    <div class="edu-grid">
+      <div class="edu-card">
+        <div class="ico">🔐</div>
+        <h4>What is a Hash Function?</h4>
+        <p>A hash function takes an input (file, text) of any size and produces a fixed-length output called a "digest" or "hash". The same input always produces the same output, but the output cannot be reversed to get the input.</p>
+      </div>
+      <div class="edu-card">
+        <div class="ico">🛡️</div>
+        <h4>Why Integrity Matters</h4>
+        <p>The "I" in CIA Triad (Confidentiality, Integrity, Availability). Integrity ensures data hasn't been altered during storage or transmission — either accidentally or maliciously by an attacker.</p>
+      </div>
+      <div class="edu-card">
+        <div class="ico">⚡</div>
+        <h4>Avalanche Effect</h4>
+        <p>A key property of hash functions — a tiny change in input (even one bit) causes a drastically different hash output. This makes it impossible for attackers to make small undetected changes to files.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Algorithm Comparison</div>
+      <div class="algo-details">
+        <div class="algo-detail-card">
+          <h4>MD5</h4>
+          <p style="font-size:0.78rem;color:var(--muted);">Message Digest 5 — developed by Ron Rivest in 1991</p>
+          <div class="props">
+            <div class="prop"><span class="k">Output Size</span><span class="v">128-bit (32 hex chars)</span></div>
+            <div class="prop"><span class="k">Speed</span><span class="v">Very Fast</span></div>
+            <div class="prop"><span class="k">Security</span><span class="v" style="color:var(--red);">Broken / Vulnerable</span></div>
+            <div class="prop"><span class="k">Use Today</span><span class="v">Checksums only (not security)</span></div>
+          </div>
+        </div>
+        <div class="algo-detail-card">
+          <h4>SHA-1</h4>
+          <p style="font-size:0.78rem;color:var(--muted);">Secure Hash Algorithm 1 — developed by NSA in 1995</p>
+          <div class="props">
+            <div class="prop"><span class="k">Output Size</span><span class="v">160-bit (40 hex chars)</span></div>
+            <div class="prop"><span class="k">Speed</span><span class="v">Fast</span></div>
+            <div class="prop"><span class="k">Security</span><span class="v" style="color:var(--yellow);">Deprecated</span></div>
+            <div class="prop"><span class="k">Use Today</span><span class="v">Legacy only</span></div>
+          </div>
+        </div>
+        <div class="algo-detail-card" style="border-left-color:var(--green);">
+          <h4>SHA-256 ✓ Recommended</h4>
+          <p style="font-size:0.78rem;color:var(--muted);">SHA-2 family — NIST standard, widely used</p>
+          <div class="props">
+            <div class="prop"><span class="k">Output Size</span><span class="v">256-bit (64 hex chars)</span></div>
+            <div class="prop"><span class="k">Speed</span><span class="v">Fast</span></div>
+            <div class="prop"><span class="k">Security</span><span class="v" style="color:var(--green);">Secure</span></div>
+            <div class="prop"><span class="k">Use Today</span><span class="v">SSL/TLS, Blockchain, Downloads</span></div>
+          </div>
+        </div>
+        <div class="algo-detail-card" style="border-left-color:var(--green);">
+          <h4>SHA-512</h4>
+          <p style="font-size:0.78rem;color:var(--muted);">SHA-2 family — longer digest, maximum security</p>
+          <div class="props">
+            <div class="prop"><span class="k">Output Size</span><span class="v">512-bit (128 hex chars)</span></div>
+            <div class="prop"><span class="k">Speed</span><span class="v">Moderate</span></div>
+            <div class="prop"><span class="k">Security</span><span class="v" style="color:var(--green);">Very Secure</span></div>
+            <div class="prop"><span class="k">Use Today</span><span class="v">High-security applications</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔄 Live Avalanche Effect Demo</div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;">Type any text below and see how even one character change completely changes the SHA-256 hash:</p>
+      <input type="text" id="demoInput" oninput="updateDemo()" placeholder="Type something..." style="width:100%;background:#0a1520;border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;color:var(--text);font-size:0.9rem;margin-bottom:1rem;"/>
+      <div class="result-box" id="demoOutput">
+        <div class="label">SHA-256 Output</div>
+        <div id="demoHash" style="color:var(--muted);">Start typing above...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: HISTORY -->
+  <div class="tab-panel" id="tab-history">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <div style="font-size:0.95rem;font-weight:700;color:var(--teal-light);">📋 Hash History (Session)</div>
+      <button class="btn-outline" onclick="clearHistory()">Clear All</button>
+    </div>
+    <div id="historyList">
+      <div class="empty-state">
+        <div class="ico">🕓</div>
+        <p>No hashes generated yet. Go to Generate Hash tab to start.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
